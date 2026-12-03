@@ -1,0 +1,14 @@
+# PyTorch with CUDA: install first with
+#   pip install torch --index-url https://download.pytorch.org/whl/cu126
+torch>=2.4
+numpy
+scipy
+scikit-image
+matplotlib
+pyyaml
+tqdm
+pandas
+tensorboard
+pytest
+gradio>=5
+trimesh

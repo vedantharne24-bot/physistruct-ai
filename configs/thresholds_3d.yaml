@@ -1,0 +1,16 @@
+# Crack thresholds for 3D methods, tuned on the 3D val split by run_3d.py --tune
+fbp:
+  8: 0.6
+  16: 0.6
+physistruct:
+  8: 0.85
+  16: 0.8
+plain_inr:
+  8: 0.85
+  16: 0.8
+sart:
+  8: 0.85
+  16: 0.75
+sart_tv:
+  8: 0.85
+  16: 0.8

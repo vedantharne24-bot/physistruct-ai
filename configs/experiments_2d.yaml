@@ -1,0 +1,57 @@
+# Phase 6 experiment matrix (2D). Run with scripts/run_experiments.py.
+#
+# Crack thresholds: baselines use configs/baselines_tuned.yaml (per view count);
+# INR methods use results/tune/<method>_best.yaml, produced on the val split by
+#   python scripts/run_experiments.py --tune-thresholds
+# All tuning happens on val; the test split is used only for final numbers.
+
+tune: {views: 16, I0: 1.0e+4}
+
+methods:
+  fbp:         {baseline: fbp}
+  sart:        {baseline: sart}
+  sart_tv:     {baseline: sart_tv}
+  plain_inr:   {config: configs/inr_grid_2d.yaml}
+  physistruct: {config: configs/physistruct_2d.yaml}
+  # supervised baselines (trained on 2,000 synthetic specimens; evaluated by scripts/unet_eval.py)
+  unet16:      {unet: unet16}
+  unet_mixed:  {unet: unet_mixed}
+  # hybrid: U-Net estimate as learned prior, refined by the physics-informed fit
+  hybrid:      {config: configs/hybrid_2d.yaml}
+  # E3: remove one physics component at a time
+  abl_no_tv:   {config: configs/physistruct_2d.yaml, set: [loss.w_tv=0]}
+  abl_no_mat:  {config: configs/physistruct_2d.yaml, set: [loss.w_mat=0]}
+  abl_no_sup:  {config: configs/physistruct_2d.yaml, set: [loss.w_sup=0]}
+  abl_mse:     {config: configs/physistruct_2d.yaml, set: [loss.data=mse]}
+  abl_poisson_only: {config: configs/physistruct_2d.yaml, set: [loss.w_tv=0, loss.w_mat=0, loss.w_sup=0]}
+  # E4: same physics losses, different encodings
+  enc_fourier5:  {config: configs/physistruct_2d.yaml, set: [model.encoding=fourier, model.sigma=5, model.hidden=256, model.layers=4, train.lr=1e-3, train.lr_min=1e-5]}
+  enc_fourier10: {config: configs/physistruct_2d.yaml, set: [model.encoding=fourier, model.sigma=10, model.hidden=256, model.layers=4, train.lr=1e-3, train.lr_min=1e-5]}
+  enc_siren:     {config: configs/physistruct_2d.yaml, set: [model.encoding=siren, model.hidden=256, model.layers=4, train.lr=1e-4, train.lr_min=1e-6]}
+  # E6: optimization seed stability
+  phys_seed1:  {config: configs/physistruct_2d.yaml, set: [train.seed=1], threshold_from: physistruct}
+  phys_seed2:  {config: configs/physistruct_2d.yaml, set: [train.seed=2], threshold_from: physistruct}
+
+experiments:
+  E1_views:
+    methods: [fbp, sart, sart_tv, plain_inr, unet16, unet_mixed, physistruct, hybrid]
+    views: [8, 16, 32, 64]
+    I0: [1.0e+4]
+  E2_noise:
+    methods: [fbp, sart, sart_tv, plain_inr, unet16, unet_mixed, physistruct, hybrid]
+    views: [16]
+    I0: [1.0e+3, 1.0e+4, 1.0e+5, null]
+  E3_ablation:
+    methods: [physistruct, abl_no_tv, abl_no_mat, abl_no_sup, abl_mse, abl_poisson_only, plain_inr]
+    views: [16]
+    I0: [1.0e+4]
+  # E4 and E6 are slower (Fourier/SIREN ~5x); run them on 5 test specimens:
+  #   python scripts/run_experiments.py --exp E4_encoding E6_seeds --seeds 2000 2001 2002 2003 2004
+  E4_encoding:
+    methods: [physistruct, enc_fourier5, enc_fourier10, enc_siren]
+    views: [16]
+    I0: [1.0e+4]
+  E6_seeds:
+    methods: [physistruct, phys_seed1, phys_seed2]
+    views: [16]
+    I0: [1.0e+4]

@@ -1,0 +1,23 @@
+# E8: distribution-shift test sets (2D). Each set changes one property of the
+# specimens relative to the training/validation/test distribution of
+# configs/default_2d.yaml. Values override default_2d.yaml.
+
+root: data/2d_ood
+views: [16, 8]
+I0: 1.0e+4
+
+sets:
+  networks:
+    description: "Crack networks: 4-7 long, straighter, often branched cracks"
+    phantom: {n_cracks: [4, 7], crack_length: [0.4, 0.9], crack_turn_std: 0.12, branch_prob: 0.6}
+    seeds: {start: 5000, count: 10}
+  material:
+    description: "Different material: matrix mu = 0.6, inclusions mu = 1.0, 8% texture"
+    phantom: {mu_matrix: 0.6, mu_inclusion: 1.0, texture_std: 0.08}
+    phases: [0.0, 0.6, 1.0]          # the material of an inspected part is known
+    seeds: {start: 5100, count: 10}
+  square:
+    description: "Square specimen (half-width 0.62) instead of a disk"
+    phantom: {shape: square}
+    data: {half_width: 0.62}
+    seeds: {start: 5200, count: 10}

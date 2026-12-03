@@ -1,0 +1,33 @@
+# PhysiStruct INR - 2D training configuration.
+# The loss weights here give the plain INR (data term only); the physics-informed
+# variant (Phase 5) switches on the priors in configs/physistruct_2d.yaml.
+
+model:
+  encoding: fourier     # fourier | none | siren
+  n_freq: 256
+  sigma: 10.0           # Fourier feature scale (cycles per unit length)
+  hidden: 256
+  layers: 4
+  init_mu: 0.5
+
+train:
+  iters: 3000
+  lr: 1.0e-3
+  lr_min: 1.0e-5        # cosine decay
+  rays_per_batch: 2048
+  samples_per_ray: 256
+  amp: true             # bfloat16 autocast for the MLP (encoding stays fp32)
+  seed: 0
+  log_every: 250
+
+loss:
+  data: mse             # mse | poisson
+  w_tv: 0.0
+  w_mat: 0.0
+  w_sup: 0.0
+  phases: [0.0, 1.0, 1.5]   # air, matrix, inclusion
+  mat_ramp: [0.3, 0.6]      # material prior ramps in over this fraction of training
+  prior_points: 8192
+  support_points: 4096
+  object_radius: 0.9
+  tv_step: 0.0078125        # one reconstruction pixel (2 / 256)

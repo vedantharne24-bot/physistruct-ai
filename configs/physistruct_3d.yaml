@@ -1,0 +1,37 @@
+# PhysiStruct 3D: physics-informed grid INR on a 128^3 volume.
+# Loss weights tuned on the 3D val split at 8 views (scripts/tune_3d.py); the plain 3D
+# INR is this file with --set loss.data=mse loss.w_tv=0 loss.w_mat=0 loss.w_sup=0.
+
+model:
+  encoding: grid
+  grid:
+    n_levels: 6
+    n_features: 2
+    base_res: 8
+    max_res: 128
+  hidden: 64
+  layers: 2
+  init_mu: 0.5
+
+train:
+  iters: 3000
+  lr: 1.0e-2
+  lr_min: 1.0e-4
+  rays_per_batch: 4096
+  samples_per_ray: 192
+  amp: true
+  seed: 0
+  log_every: 500
+
+loss:
+  data: poisson
+  w_tv: 1.0e-5    # tuned on 3D val at 8 views (results/tune3d/phys3d_v8.csv)
+  w_mat: 0.0      # material prior does not help in 3D (0.756 vs 0.769 without)
+  w_sup: 1.0
+  phases: [0.0, 1.0, 1.5]
+  mat_ramp: [0.3, 0.6]
+  prior_points: 16384
+  support_points: 8192
+  object_radius: 0.9
+  object_half_height: 0.85
+  tv_step: 0.015625          # one reconstruction voxel (2 / 128)

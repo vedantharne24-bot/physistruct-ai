@@ -1,0 +1,12 @@
+{
+  "name": "physistruct-web",
+  "private": true,
+  "description": "PhysiStruct AI futuristic demo frontend (vendored libraries, served offline by server.py)",
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/orbitron": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
+    "katex": "^0.18.9",
+    "three": "^0.186.1"
+  }
+}
